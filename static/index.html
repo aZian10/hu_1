@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-light: #ccfbf1;
+      --danger: #ef4444;
+      --danger-light: #fef2f2;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.04);
+      --font: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    html { font-size: 16px; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0 20px;
+      width: 100%;
+    }
+    header {
+      background: var(--text);
+      color: white;
+      padding: 20px 0;
+    }
+    header .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 svg { flex-shrink: 0; }
+    header .badge {
+      font-size: 0.7rem;
+      background: var(--accent);
+      color: white;
+      padding: 3px 10px;
+      border-radius: 100px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+    main { flex: 1; padding: 32px 0 48px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .card + .card { margin-top: 20px; }
+    .card-header {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font);
+      font-size: 0.95rem;
+      resize: vertical;
+      transition: border-color 0.15s;
+      line-height: 1.5;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13,148,136,0.15);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: var(--font);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background: var(--accent);
+    }
+    .btn-group { margin-top: 16px; }
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .error-box {
+      background: var(--danger-light);
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-top: 16px;
+      display: none;
+    }
+    .error-box.visible { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .stat {
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .stat-value.mono { font-family: var(--font-mono); }
+    .stat-value.accent { color: var(--accent); }
+    .stat-value.danger { color: var(--danger); }
+
+    .savings-hero {
+      text-align: center;
+      padding: 32px 16px;
+    }
+    .savings-hero .pct {
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .savings-hero .label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    .savings-hero .amount {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 8px;
+    }
+    .savings-hero .amount span { color: var(--accent); }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+
+    .code-block {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .code-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .review-text {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      padding: 12px 16px;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px 0;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .results-section { display: none; }
+    .results-section.visible { display: block; }
+
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      header h1 { font-size: 1.1rem; }
+      .card { padding: 16px; }
+      .savings-hero .pct { font-size: 2.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+        Review Analyzer
+      </h1>
+      <span class="badge">v1.0</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="card">
+        <div class="card-header">Enter Review</div>
+        <textarea id="reviewInput" placeholder="Paste a Spanish app store review here... e.g. La aplicación se cierra inesperadamente cada vez que intento subir una foto de perfil."></textarea>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="analyzeBtn" onclick="analyze()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            Analyze Review
+          </button>
+        </div>
+        <div class="error-box" id="errorBox"></div>
+      </div>
+
+      <div class="results-section" id="resultsSection">
+        <div class="card">
+          <div class="card-header">Translation</div>
+          <div class="grid-2">
+            <div>
+              <div class="stat-label">Original (Spanish)</div>
+              <div class="review-text" id="originalText"></div>
+            </div>
+            <div>
+              <div class="stat-label">Translated (English)</div>
+              <div class="review-text" id="translatedText"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">Token Comparison</div>
+          <div class="grid-2">
+            <div class="stat">
+              <div class="stat-label">Spanish Tokens</div>
+              <div class="stat-value mono" id="tokensSpanish">-</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">English Tokens</div>
+              <div class="stat-value mono" id="tokensEnglish">-</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Token Difference</div>
+              <div class="stat-value mono accent" id="tokenDifference">-</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Savings</div>
+              <div class="stat-value accent" id="tokenSavingsPct">-</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">Daily & Monthly Projections</div>
+          <div class="grid-2">
+            <div class="stat">
+              <div class="stat-label">Spanish / Day</div>
+              <div class="stat-value mono" id="spanishDaily">-</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">English / Day</div>
+              <div class="stat-value mono" id="englishDaily">-</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Spanish / Month</div>
+              <div class="stat-value mono" id="spanishMonthly">-</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">English / Month</div>
+              <div class="stat-value mono" id="englishMonthly">-</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">Monthly Cost Comparison</div>
+          <div class="savings-hero" id="savingsHero">
+            <div class="label">Estimated Monthly Savings</div>
+            <div class="amount" id="monthlySavings">$<span>-</span> USD</div>
+            <div class="divider" style="max-width:200px;margin:16px auto;"></div>
+            <div class="pct" id="savingsPercentage">-%</div>
+            <div class="label">cost reduction</div>
+          </div>
+          <div class="divider"></div>
+          <div class="grid-2">
+            <div class="stat">
+              <div class="stat-label">Spanish Cost / Month</div>
+              <div class="stat-value mono" id="costSpanish">$-</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">English Cost / Month</div>
+              <div class="stat-value mono" id="costEnglish">$-</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">Classification</div>
+          <div class="grid-2">
+            <div class="stat">
+              <div class="stat-label">Error Type</div>
+              <div class="stat-value" id="errorType">-</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Component</div>
+              <div class="stat-value" id="component">-</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Severity</div>
+              <div class="stat-value" id="severity">-</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">LLM JSON Output</div>
+          <div class="code-label">English</div>
+          <div class="code-block" id="jsonEn"></div>
+          <div class="divider"></div>
+          <div class="code-label">Spanish</div>
+          <div class="code-block" id="jsonEs"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      Review Analyzer &mdash; Built with FastAPI
+    </div>
+  </footer>
+
+  <script>
+    const btn = document.getElementById('analyzeBtn');
+    const input = document.getElementById('reviewInput');
+    const errorBox = document.getElementById('errorBox');
+    const results = document.getElementById('resultsSection');
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.add('visible');
+    }
+    function clearError() {
+      errorBox.textContent = '';
+      errorBox.classList.remove('visible');
+    }
+    function setLoading(loading) {
+      btn.disabled = loading;
+      btn.innerHTML = loading
+        ? '<span class="spinner"></span> Analyzing...'
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg> Analyze Review';
+    }
+
+    function fmt(n) {
+      if (n === undefined || n === null) return '-';
+      return Number(n).toLocaleString('en-US');
+    }
+
+    function fmtDollar(n) {
+      if (n === undefined || n === null) return '-';
+      return '$' + Number(n).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' USD';
+    }
+
+    async function analyze() {
+      const text = input.value.trim();
+      if (!text) {
+        showError('Please enter a review to analyze.');
+        return;
+      }
+      clearError();
+      setLoading(true);
+      results.classList.remove('visible');
+
+      try {
+        const res = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || err.error || `Server error (${res.status})`);
+        }
+        const data = await res.json();
+
+        document.getElementById('originalText').textContent = data.original_text;
+        document.getElementById('translatedText').textContent = data.translated_text;
+        document.getElementById('tokensSpanish').textContent = fmt(data.tokens_spanish);
+        document.getElementById('tokensEnglish').textContent = fmt(data.tokens_english);
+        document.getElementById('tokenDifference').textContent = fmt(data.token_difference) + ' (' + (data.tokens_spanish > 0 ? ((data.tokens_spanish - data.tokens_english) / data.tokens_spanish * 100).toFixed(1) : 0) + '%)';
+
+        const ts = data.token_summary;
+        if (ts) {
+          document.getElementById('spanishDaily').textContent = fmt(ts.spanish.daily);
+          document.getElementById('englishDaily').textContent = fmt(ts.english.daily);
+          document.getElementById('spanishMonthly').textContent = fmt(ts.spanish.monthly);
+          document.getElementById('englishMonthly').textContent = fmt(ts.english.monthly);
+          document.getElementById('tokenSavingsPct').textContent = ts.savings_percentage + '%';
+        }
+
+        const cs = data.cost_summary;
+        if (cs) {
+          document.getElementById('costSpanish').textContent = fmtDollar(cs.monthly_cost_spanish);
+          document.getElementById('costEnglish').textContent = fmtDollar(cs.monthly_cost_english);
+          document.getElementById('monthlySavings').innerHTML = '$<span>' + fmt(cs.monthly_savings) + '</span> USD';
+          document.getElementById('savingsPercentage').textContent = cs.savings_percentage + '%';
+        }
+
+        const cl = data.classification;
+        if (cl) {
+          document.getElementById('errorType').textContent = cl.error_type;
+          document.getElementById('component').textContent = cl.component;
+          const sev = document.getElementById('severity');
+          sev.textContent = cl.severity;
+          sev.style.color = cl.severity === 'high' ? '#ef4444' : cl.severity === 'medium' ? '#f59e0b' : '#22c55e';
+        }
+
+        if (data.json_llm_en) {
+          document.getElementById('jsonEn').textContent = JSON.stringify(data.json_llm_en, null, 2);
+        }
+        if (data.json_llm_es) {
+          document.getElementById('jsonEs').textContent = JSON.stringify(data.json_llm_es, null, 2);
+        }
+
+        results.classList.add('visible');
+        results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.ctrlKey) analyze();
+    });
+  </script>
+</body>
+</html>

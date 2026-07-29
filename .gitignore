@@ -1,0 +1,54 @@
+# ── Python ──────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ── Virtual environment ────────────────────────────────
+.venv/
+venv/
+env/
+
+# ── Environment files ───────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Testing & coverage ──────────────────────────────────
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage/
+
+# ── IDE ──────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ── OS ──────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Logs ────────────────────────────────────────────────
+*.log
+
+# ── Node / frontend build ──────────────────────────────
+node_modules/
+.vite/
+
+# ── Generated data & outputs ──────────────────────────
+resenas_productos_50k.xlsx
+results/*.md
+
+# ── AI tools (OpenCode, etc.) ───────────────────────────
+.agents/
+skills-lock.json
+
+# ── Accidental / temp files ────────────────────────────
+nul
